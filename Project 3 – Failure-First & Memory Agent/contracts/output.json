@@ -1,0 +1,13 @@
+{
+    "likely_missing_information":["string"],
+    "identified_risks":[
+        {
+            "risk_type":"string",
+            "description":"string",
+            "confidence":0.0
+        }
+    ],
+    "recommended_action":["REQUEST_CONTEXT","ESCALATE"],
+    "recommended_invoke_reasoning":true,
+    "explanation":"string"
+}

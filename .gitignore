@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Environments
+.env
+.env.*
+venv/
+.venv/
+
+
+# OS / Editor
+.DS_Store
+.vscode/
+
+# Logs
+*.log
+
+# Local execution scripts
+**/run.py
+**/run_*.py

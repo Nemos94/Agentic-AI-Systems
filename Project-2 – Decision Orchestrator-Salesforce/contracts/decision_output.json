@@ -1,0 +1,12 @@
+{
+    "action": "CREATE_CASE | REQUEST_INFO | ESCALATE | IGNORE",
+    "confidence" : "low | medium | high",
+    "reason" : "short, factual explanation",
+    "invoke_reasoning" : true,
+    "case_payload":{
+        "subject" : "",
+        "category": "",
+        "priority": "",
+        "summary" : ""
+    }
+}

@@ -1,0 +1,639 @@
+{
+  "name": "Project 1 — Multi-Agent Supervisor (n8n)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        0
+      ],
+      "id": "277a8173-ff02-4182-ac91-68d6905f17ef",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        224
+      ],
+      "id": "5d35a97a-0e9b-4af6-bcf1-b64397c71832",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "rdyvP5xXGd8TNdY1",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7dae2831-bd8e-44a5-9ac8-4499e728da56",
+              "name": "decision",
+              "value": "={{ JSON.parse($json.output) }}",
+              "type": "object"
+            },
+            {
+              "id": "c8cdf2ed-a2b5-4967-81ae-0ba53f981818",
+              "name": "actions_taken",
+              "value": "={{ ($json.actions_taken ?? []).concat(JSON.parse($json.output).action) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        0
+      ],
+      "id": "e206626c-be6e-4d73-aea8-172d8ad2ed7e",
+      "name": "decision json"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision.action }}",
+                    "rightValue": "=CALL_TRIAGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "91d2d280-cde8-48cd-a39c-9c8312a29dca"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CALL_TRIAGE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "66e69891-1e2d-4311-8660-6e6ff3cd8a08",
+                    "leftValue": "={{ $json.decision.action }}",
+                    "rightValue": "=CALL_CONTEXT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CALL_CONTEXT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "430baf67-c9c0-4cbd-8e4d-2bbb1443a36a",
+                    "leftValue": "={{ $json.decision.action }}",
+                    "rightValue": "REQUEST_CONTEXT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "REQUEST_CONTEXT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d8e7c2c9-254c-40fe-b6c1-0afec90cbeb7",
+                    "leftValue": "={{ $json.decision.action }}",
+                    "rightValue": "ESCALATE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ESCALATE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "bab92fb7-9317-4418-b048-2bfaae782b05",
+                    "leftValue": "={{ $json.decision.action }}",
+                    "rightValue": "=CONCLUDE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CONCLUDE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        752,
+        -48
+      ],
+      "id": "25de82f1-86e3-4202-9f98-cfcc97121827",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        -160
+      ],
+      "id": "b867029d-36b7-4fde-8873-ab89a3d2c158",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "rdyvP5xXGd8TNdY1",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ec1df543-b4cd-4893-90ee-e0d0c18e1cf0",
+              "leftValue": "={{ $json.iteration }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1632,
+        -352
+      ],
+      "id": "544fe4d6-08fd-426c-8798-253b52a7447e",
+      "name": "Iteration < 3"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "=context_decision = {\n  \"should_request_context\": true,\n  \"reason\": \"Previous occurrence mentioned\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        304
+      ],
+      "id": "8bd8e467-240c-425f-ba3d-def26259d7e1",
+      "name": "Simulate Context"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"email_text\": \"The ABC product has the same error after the last update, Error occurred again after update. Customer mentions it happened before.\",\n  \"triage\": null,\n  \"missing_information\": [],\n  \"risk_flags\": [],\n  \"iteration\": 0,\n  \"max_iterations\": 4,\n  \"actions_taken\": [],\n  \"triage_completed\": false\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "08713e72-69ac-4fa6-8b3a-de48d15eb827",
+      "name": "Input json"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d4a07c4-2b7c-4a11-acc8-40f52d91220a",
+              "name": "triage",
+              "value": "={{ JSON.parse($json.output) }}",
+              "type": "object"
+            },
+            {
+              "id": "59a3cf25-fd0b-4fe7-b692-d2c61c3c00c6",
+              "name": "missing_information",
+              "value": "={{ $json.output.parseJson().missing_information }}",
+              "type": "array"
+            },
+            {
+              "id": "dcfa4607-e481-4472-9ebd-8f07b7697f6b",
+              "name": "risk_flags",
+              "value": "={{ $json.output.parseJson().risk_flags }}",
+              "type": "array"
+            },
+            {
+              "id": "f0869afe-f219-4ae8-926e-91b2d1212154",
+              "name": "iteration",
+              "value": "={{ ($json.iteration ?? 0) + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "c90efbdc-e4fc-4859-9a16-8efa77db88c7",
+              "name": "triage_completed",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1392,
+        -352
+      ],
+      "id": "5c3b4127-eed8-44e7-8127-193f14809a6e",
+      "name": "Update State — Triage"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "123e892a-5455-43b4-a48f-1b2a9ea59ae2",
+              "name": "final_status",
+              "value": "REQUEST_CONTEXT",
+              "type": "string"
+            },
+            {
+              "id": "baccb3d6-0aac-4053-a984-eaa600de2250",
+              "name": "final_reason",
+              "value": "={{ $json.decision.reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        -80
+      ],
+      "id": "39b2b126-a926-490e-9211-261c596f86c0",
+      "name": "Request Context"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "123e892a-5455-43b4-a48f-1b2a9ea59ae2",
+              "name": "final_status",
+              "value": "ESCALATE",
+              "type": "string"
+            },
+            {
+              "id": "baccb3d6-0aac-4053-a984-eaa600de2250",
+              "name": "final_reason",
+              "value": "={{ $json.decision.reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        96
+      ],
+      "id": "c3e36774-5f33-4628-9b2f-abdf2a60654e",
+      "name": "Escalate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "123e892a-5455-43b4-a48f-1b2a9ea59ae2",
+              "name": "final_status",
+              "value": "CONCLUDE",
+              "type": "string"
+            },
+            {
+              "id": "baccb3d6-0aac-4053-a984-eaa600de2250",
+              "name": "final_reason",
+              "value": "={{ $json.decision.reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        304
+      ],
+      "id": "ca767911-946c-4d9c-8dfc-7a3f426d61bf",
+      "name": "Conclude"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= ",
+        "options": {
+          "systemMessage": "=You are a Supervisor Agent.\n\nYour task is to decide the NEXT ACTION in a customer case.\nYou NEVER execute actions.\nYou NEVER invent information.\n\nAllowed actions:\n- CALL_TRIAGE\n- CALL_CONTEXT\n- REQUEST_CONTEXT\n- ESCALATE\n- CONCLUDE\n\nRules:\n- If triage_completed is false, CALL_TRIAGE\n- If risk_flags contains legal, financial, or security, ESCALATE\n- If missing_information is a non-empty list, REQUEST_CONTEXT\n- Do NOT repeat an action already in actions_taken\n- Otherwise, CONCLUDE\n\n\nCurrent state (JSON):\n{{ JSON.stringify($json, null, 2) }}\n\n\nRespond ONLY in valid JSON:\n{\n  \"action\": \"<ONE_ACTION>\",\n  \"reason\": \"<short explanation>\"\n}\n\n",
+          "maxIterations": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        160,
+        0
+      ],
+      "id": "55fc8fbe-f14b-430f-b3ec-489236e76d8b",
+      "name": "AI Agent - Supervisor",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=",
+        "options": {
+          "systemMessage": "=You are a Triage Agent.\n\nAnalyze the customer email below and return ONLY structured JSON.\n\nCustomer email:\n{{ $('Input json').item.json.email_text }}\n\n\nRules:\n- Do not invent facts\n- If unsure, mark information as missing\n- Do NOT decide next steps\n\nRespond ONLY in JSON:\n{\n  \"category\": \"technical_issue | billing | access_problem | other\",\n  \"priority\": \"low | medium | high\",\n  \"missing_information\": [],\n  \"risk_flags\": []\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1040,
+        -352
+      ],
+      "id": "cb3cc278-dcdd-4aa4-a545-969ddf50fe88",
+      "name": "AI Agent - Triage",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Input json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Supervisor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "decision json": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Triage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Simulate Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conclude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Triage",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iteration < 3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input json": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update State — Triage": {
+      "main": [
+        [
+          {
+            "node": "Iteration < 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate Context": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Supervisor": {
+      "main": [
+        [
+          {
+            "node": "decision json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Triage": {
+      "main": [
+        [
+          {
+            "node": "Update State — Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f0e543e2-0b41-4953-ade3-ed9d6ffaedea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5bbd692f4f3dd5e1758a66f658c230187050fb85c9d02841b98d0a9249d2daca"
+  },
+  "id": "w6d6T4Wuh0tuybK9",
+  "tags": []
+}

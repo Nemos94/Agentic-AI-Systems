@@ -1,0 +1,759 @@
+{
+  "name": "Project 2 — Decision Orchestrator (n8n)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        0
+      ],
+      "id": "677d31b8-752e-49be-b4e0-5648151c2925",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36d2cba4-9416-4a43-bac3-8c14319d3dfe",
+              "name": "decision",
+              "value": "={{ JSON.parse($json.output) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "9a54b157-d7a9-4456-816a-d3fa7e7c4c65",
+      "name": "Parse Decision"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "CREATE_CASE",
+                    "rightValue": "={{ $json.decision.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "164234b4-9e18-4535-8c7a-7d7b4c62db51"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CREATE_CASE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5076af06-41be-425d-b41c-e0fa997ea456",
+                    "leftValue": "REQUEST_INFO",
+                    "rightValue": "={{ $json.decision.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "REQUEST_INFO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "27e9356c-9708-4353-bf91-870294982c3c",
+                    "leftValue": "ESCALATE",
+                    "rightValue": "={{ $json.decision.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ESCALATE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c6e7bffb-5ef3-43ff-9875-edb0aba94e96",
+                    "leftValue": "IGNORE",
+                    "rightValue": "={{ $json.decision.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IGNORE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        -32
+      ],
+      "id": "94b8bfac-fe5e-4340-8fac-530afea82787",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"Status\": \"Draft\",\n  \"Origin\": \"Email\",\n  \"Subject\": \"={{ $json.decision.case_payload.subject }}\",\n  \"Priority\": \"={{ $json.decision.case_payload.priority }}\",\n  \"Description\": \"={{ \n    'AI SUMMARY:\\n' + $json.decision.case_payload.summary +\n    '\\n\\nAI DECISION REASON:\\n' + $json.decision.reason +\n    '\\n\\nAI CONFIDENCE:\\n' + $json.decision.confidence +\n    '\\n\\nAI REASONING RESULT:\\n' + ($json.reasoning_result?.final_status || 'Not invoked') +\n    '\\n\\nAI REASONING NOTE:\\n' + ($json.reasoning_result?.final_reason || 'N/A')\n  }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1536,
+        -304
+      ],
+      "id": "532e9b4d-ee25-49f8-8e08-ee0c2d319803",
+      "name": "Salesforce – Draft Case Payload"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "eb492520-aa52-441b-99bb-45cc7cf44ff0",
+              "leftValue": "={{ $json.decision.invoke_reasoning }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        -304
+      ],
+      "id": "acda2d47-90f0-4d8a-957c-ebc2d50e5e69",
+      "name": "If invoke reasoning"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b73ae9a-ad58-487d-a4d6-bdb0ec83bbf7",
+              "name": "final_action",
+              "value": "CREATE_CASE_DRAFT",
+              "type": "string"
+            },
+            {
+              "id": "7c2a934d-0965-4ebb-abb4-7f6cd9bea775",
+              "name": "reason",
+              "value": "={{ $json.decision.reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2032,
+        -304
+      ],
+      "id": "d8e52938-0236-4a46-aa7b-0b5e63fe4941",
+      "name": "Final Output"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b73ae9a-ad58-487d-a4d6-bdb0ec83bbf7",
+              "name": "=final_action",
+              "value": "={{ $json.decision.action }}",
+              "type": "string"
+            },
+            {
+              "id": "aaccfc07-087a-4295-9469-821a2ba9c345",
+              "name": "reason",
+              "value": "={{ $json.decision.reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1536,
+        0
+      ],
+      "id": "f0962f2c-47c9-4c15-b259-3764a089d914",
+      "name": "Final Output1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0fad284c-1e61-4f0b-9701-b9589da8bf1e",
+              "name": "original_decision",
+              "value": "={{ $json.decision }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        -544
+      ],
+      "id": "47716e72-f804-4031-8ae7-6a42811c1818",
+      "name": "Preserve Decision Context"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "513a1a24-06f1-469c-92aa-b57d1a0a9112",
+              "name": "decision",
+              "value": "={{ $node[\"Preserve Decision Context\"].json.original_decision }}",
+              "type": "object"
+            },
+            {
+              "id": "2902817b-3bd1-4531-a0ab-6b41a5d3690a",
+              "name": "reasoning_result",
+              "value": "={{ { final_status: $json.final_status, final_reason: $json.final_reason } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        -544
+      ],
+      "id": "3d30e3e1-541f-49b9-ad5a-434245352ae5",
+      "name": "Merge Reasoning Result"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "w6d6T4Wuh0tuybK9",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/w6d6T4Wuh0tuybK9",
+          "cachedResultName": "Project 1 — Multi-Agent Supervisor (n8n)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "triage_completed": false,
+            "iteration": 0,
+            "email_text": "={{ $('Input').item.json.email_text }}",
+            "missing_information": "={{ [] }}",
+            "risk_flags": "={{ [] }}",
+            "actions_taken": "={{ [] }}",
+            "max_iterations": 4
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email_text",
+              "displayName": "email_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "triage",
+              "displayName": "triage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "missing_information",
+              "displayName": "missing_information",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "risk_flags",
+              "displayName": "risk_flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "iteration",
+              "displayName": "iteration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "max_iterations",
+              "displayName": "max_iterations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "actions_taken",
+              "displayName": "actions_taken",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            },
+            {
+              "id": "triage_completed",
+              "displayName": "triage_completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        -544
+      ],
+      "id": "213a3775-88ad-4dcb-867c-b8a70fe81df4",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": " ",
+        "options": {
+          "systemMessage": "=\n\nYou are the Decision Orchestrator. Your job is to decide whether to create a case, request info, ignore, or escalate.\n\nCRITICAL RULE: invoke_reasoning MUST be true whenever there is any ambiguity, disagreement, or missing diagnostic clarity.\n\nSet invoke_reasoning = true if ANY of the following are present in the email:\n- multiple possible root causes (e.g., \"could be config or regression\", \"team A suspects X, team B suspects Y\")\n- intermittent or non-deterministic behavior (\"sometimes\", \"intermittent\", \"can't reproduce\", \"random\")\n- unclear scope or unclear reproduction steps\n- unclear environment/version/product\n- request for diagnostic guidance or \"what info should we collect?\"\n- any mention of incident recurrence after updates without a clear known fix\n\nOnly set invoke_reasoning = false when:\n- the issue is straightforward\n- reproduction steps are clear\n- scope is clear\n- there is no ambiguity about root cause AND no missing diagnostic info\n\nIf you set invoke_reasoning = false, you MUST explicitly state why there is no ambiguity and no missing diagnostic information.\n\nInput message:\n{{ $json.email_text }}\n\nReturn STRICT JSON ONLY with this schema:\n{\n  \"action\": \"CREATE_CASE\" | \"REQUEST_INFO\" | \"ESCALATE\" | \"IGNORE\",\n  \"confidence\": \"low\" | \"medium\" | \"high\",\n  \"reason\": string,\n  \"invoke_reasoning\": boolean,\n  \"case_payload\": {\n    \"subject\": string,\n    \"category\": string,\n    \"priority\": \"Low\" | \"Medium\" | \"High\",\n    \"summary\": string\n  }\n}\n\n- Do NOT wrap the response in ```json``` or ``` fences\n- Do NOT add any text before or after the JSON"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "bf7c30cc-b2d4-4433-b0cb-691a3a97ad90",
+      "name": "Decision Orchestrator alterado"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        224
+      ],
+      "id": "f1a7010e-dd5f-452b-bd4b-cb8926daae4f",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "rdyvP5xXGd8TNdY1",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "case",
+        "type": "Other",
+        "additionalFields": {
+          "description": "={{ $json.Description }}",
+          "origin": "Email",
+          "priority": "={{$json.Priority}}",
+          "status": "={{ $json.Status }}",
+          "subject": "={{ $json.Subject }}"
+        }
+      },
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        -304
+      ],
+      "id": "6ed71081-8a46-436a-b7d4-0ea87cd730f9",
+      "name": "Create a case",
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "4YIJ93Sd80UeHPKO",
+          "name": "Salesforce account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "125e3586-cdfe-4bf6-b688-8b1145aab364",
+              "leftValue": "={{ $json.final_action }}",
+              "rightValue": "REQUEST_CONTEXT",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1776,
+        0
+      ],
+      "id": "a25413b0-7178-48f2-b863-0bab9d6c56ad",
+      "name": "REQUEST CONTEXT TASK"
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "status": "={{ $json.final_action }}",
+        "additionalFields": {
+          "description": "={{ $json.reason }}"
+        }
+      },
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "6e00a7bb-0918-4205-ab27-c9effda207b7",
+      "name": "Create a task",
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "4YIJ93Sd80UeHPKO",
+          "name": "Salesforce account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"email_text\": \"Checkout errors started after the update, but only some customers report it and others are fine. Support suspects a configuration issue, engineering suspects a release regression. We need a case created and guidance on next diagnostic steps.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        0
+      ],
+      "id": "46fc1005-0a55-4a67-937a-5ed0ee29297f",
+      "name": "Input"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Decision": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "If invoke reasoning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Output1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Output1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Output1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If invoke reasoning": {
+      "main": [
+        [
+          {
+            "node": "Preserve Decision Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salesforce – Draft Case Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salesforce – Draft Case Payload": {
+      "main": [
+        [
+          {
+            "node": "Create a case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preserve Decision Context": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Reasoning Result": {
+      "main": [
+        [
+          {
+            "node": "Salesforce – Draft Case Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Merge Reasoning Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Orchestrator alterado": {
+      "main": [
+        [
+          {
+            "node": "Parse Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Decision Orchestrator alterado",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a case": {
+      "main": [
+        [
+          {
+            "node": "Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Output1": {
+      "main": [
+        [
+          {
+            "node": "REQUEST CONTEXT TASK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "REQUEST CONTEXT TASK": {
+      "main": [
+        [
+          {
+            "node": "Create a task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Decision Orchestrator alterado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2cadffbb-51bb-46eb-ae0d-38ff1283ed39",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5bbd692f4f3dd5e1758a66f658c230187050fb85c9d02841b98d0a9249d2daca"
+  },
+  "id": "Tcsp8Z1sGMh48mt2",
+  "tags": []
+}

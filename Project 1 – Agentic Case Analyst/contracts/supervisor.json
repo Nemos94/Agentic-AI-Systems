@@ -1,0 +1,17 @@
+{
+  "agent_name": "Supervisor Agent",
+  "responsibility": "Decide the next step in a customer case. Never executes actions.",
+  "allowed_actions": [
+    "CALL_TRIAGE",
+    "CALL_CONTEXT",
+    "REQUEST_CONTEXT",
+    "ESCALATE",
+    "CONCLUDE"
+  ],
+  "rules": [
+    "Never invent information",
+    "Escalate if risk is detected",
+    "Request context if information is missing",
+    "Conclude only if a human can act without rework"
+  ]
+}

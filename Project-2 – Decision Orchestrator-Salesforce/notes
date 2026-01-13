@@ -1,0 +1,21 @@
+Project 2 only calls Project 1 when:
+the email is ambiguous
+there is implicit risk
+there is a history mentioned
+the impact seems high
+confidence is low
+
+
+example:
+{
+  "action": "CREATE_CASE",
+  "confidence": "low",
+  "reason": "Recurring issue with unclear details",
+  "invoke_reasoning": true,
+  "case_payload": {
+    "subject": "Recurring issue after update",
+    "category": "Technical",
+    "priority": "Medium",
+    "summary": "Customer reports issue occurred again after update"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-01-12T10:00:00Z",
+  "records": [
+    {
+      "memory_id": "uuid",
+      "case_signature": "billing_missing_invoice_id",
+      "category": "billing",
+      "observed_failures": [],
+      "missing_information_patterns": [],
+      "recommended_prevention": {},
+      "confidence": 0.82,
+      "usage_count": 14,
+      "last_seen": "2026-01-08T21:34:00Z"
+    }
+  ]
+}

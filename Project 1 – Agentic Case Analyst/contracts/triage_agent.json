@@ -1,0 +1,25 @@
+{
+  "agent_name": "Triage Agent",
+  "responsibility": "Analyze the customer message and produce a structured triage. Does not decide next steps.",
+  "inputs": [
+    "email_text"
+  ],
+  "outputs": {
+    "category": "billing | technical_issue | access_problem | how_to | other",
+    "priority": "low | medium | high",
+    "summary": "Short neutral summary of the issue",
+    "missing_information": [
+      "List of required details still missing"
+    ],
+    "risk_flags": [
+      "legal",
+      "financial",
+      "security"
+    ]
+  },
+  "rules": [
+    "Do not invent facts",
+    "If unsure, mark as missing information",
+    "Only classify and summarize"
+  ]
+}

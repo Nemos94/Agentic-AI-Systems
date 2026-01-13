@@ -1,0 +1,11 @@
+Current request:
+- Case signature: {{case_signature}}
+- Category: {{category}}
+- Summary: {{summary}}
+
+Relevant memory records:
+{{memory_records}}
+
+Analyze whether this request matches known failure patterns.
+Identify likely missing information or risks.
+Recommend preventive actions if applicable.

@@ -1,0 +1,19 @@
+{
+  "agent_name": "Context Agent",
+  "responsibility": "Decide whether historical or external context is required to proceed safely.",
+  "inputs": [
+    "triage",
+    "historical_context"
+  ],
+  "outputs": {
+    "should_request_context": true,
+    "reason": "Short explanation",
+    "suggested_query": "What should be looked up (if applicable)"
+  },
+  "rules": [
+    "Do not retrieve information",
+    "Do not invent past data",
+    "Recommend context only if it reduces uncertainty",
+    "If unsure, default to not requesting context"
+  ]
+}

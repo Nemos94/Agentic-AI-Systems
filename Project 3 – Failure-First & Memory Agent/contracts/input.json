@@ -1,0 +1,17 @@
+{
+    "current_request":{
+        "case_signature": "string",
+        "category":"string",
+        "summary":"string"
+    },
+    "memory_records":[
+        {
+            "case_signature":"string",
+            "category":"string",
+            "observed_failures":[],
+            "missing_information_patterns":[],
+            "recommended_prevention":{},
+            "confidence":0.0
+        }
+    ]
+}
